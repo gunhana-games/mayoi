@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>本性診断｜10問でバレる</title>
+<meta name="description" content="どちらか選ぶだけ。10問・1分で、あなたの本性がバレる診断。結果は予想とちがうところから出てきます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="本性診断｜10問でバレる">
+<meta property="og:description" content="どちらか選ぶだけ。10問・1分。結果は予想とちがうところから出てきます。">
+<meta property="og:url" content="https://gunhana.com/mayoi/">
+<meta property="og:image" content="https://gunhana.com/mayoi/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="本性診断｜10問でバレる">
+<meta name="twitter:description" content="どちらか選ぶだけ。10問・1分。">
+<meta name="twitter:image" content="https://gunhana.com/mayoi/ogp.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#fbf6ec">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e2d3; overscroll-behavior: none; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; color: #2b3a67;
+         user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  #stage { position: fixed; left: 50%; top: 0; bottom: 0; width: min(100vw, 430px); transform: translateX(-50%);
+           background: #fbf6ec; overflow: hidden; transition: background .2s; }
+  #stage.dark { background: #1c2340; color: #fbf6ec; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px 22px; box-sizing: border-box; text-align: center; }
+  .screen.on { display: flex; }
+
+  #title small { font-size: 18px; font-weight: 800; letter-spacing: .2em; }
+  #title h1 { font-size: 64px; margin: 6px 0 18px; letter-spacing: .08em; }
+  #title p { font-size: 17px; line-height: 1.8; margin: 0; }
+  #tap { margin-top: 56px; font-size: 20px; font-weight: 900; background: #2b3a67; color: #fbf6ec; padding: 14px 34px; border-radius: 40px;
+         animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+
+  #quiz { justify-content: flex-start; padding-top: 9vh; }
+  #dots { display: flex; gap: 7px; margin-bottom: 7vh; }
+  #dots i { width: 22px; height: 6px; border-radius: 3px; background: #d8cfbb; }
+  #dots i.done { background: #2b3a67; }
+  #qno { font-size: 16px; font-weight: 800; opacity: .6; }
+  #qtext { font-size: 30px; font-weight: 900; min-height: 2.6em; display: flex; align-items: center; margin: 8px 0 3vh; line-height: 1.3; }
+  .opt { width: 100%; font: inherit; font-size: 24px; font-weight: 900; color: #2b3a67; background: #fff; border: 3px solid #2b3a67;
+         border-radius: 18px; padding: 22px 10px; margin: 8px 0; box-shadow: 0 5px 0 #2b3a67; cursor: pointer; }
+  .opt.sel { background: #ffd95a; transform: translateY(3px); box-shadow: 0 2px 0 #2b3a67; }
+  #decide { width: 100%; font: inherit; font-size: 22px; font-weight: 900; color: #fbf6ec; background: #e0452f; border: 0; border-radius: 40px;
+            padding: 18px; margin-top: 4vh; cursor: pointer; transition: opacity .15s; }
+  #decide:disabled { opacity: .18; }
+  #hint { height: 24px; margin-top: 14px; font-size: 16px; font-weight: 800; opacity: .7; }
+  #quiz.swap #qtext, #quiz.swap .opt { opacity: 0; }
+  #qtext, .opt { transition: opacity .12s; }
+
+  #reveal { cursor: pointer; }
+  #line { font-size: 30px; font-weight: 900; line-height: 1.6; white-space: pre-line; }
+  #line.big { font-size: 36px; color: #ffd95a; }
+  #line.pop { animation: pop .3s ease-out; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
+  #skip { position: absolute; bottom: 30px; left: 0; right: 0; font-size: 14px; opacity: .5; }
+
+  #result { justify-content: flex-start; padding: 12px 14px; }
+  #card { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); display: block; }
+  #btns { display: flex; gap: 8px; width: 100%; margin-top: 12px; }
+  #btns button { flex: 1; font: inherit; font-size: 16px; font-weight: 900; border: 0; border-radius: 30px; padding: 14px 4px; cursor: pointer; color: #fbf6ec; background: #2b3a67; }
+  #btns #again { background: #e0452f; }
+  #btns button:disabled { opacity: .4; }
+  #note { font-size: 13px; min-height: 18px; margin-top: 8px; opacity: .8; }
+
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #flash.on { animation: fl .25s ease-out; }
+  @keyframes fl { 0% { opacity: .7; } 100% { opacity: 0; } }
+  #stage.shake { animation: shake .3s; }
+  @keyframes shake { 0% { transform: translateX(-50%) translate(7px, -4px); } 25% { transform: translateX(-50%) translate(-6px, 4px); }
+                     50% { transform: translateX(-50%) translate(4px, 2px); } 75% { transform: translateX(-50%) translate(-2px, -1px); } 100% { transform: translateX(-50%); } }
+  #sound { position: absolute; right: 10px; bottom: 8px; font: inherit; font-size: 12px; font-weight: 800; background: none; border: 0; color: inherit; opacity: .55; padding: 8px; cursor: pointer; z-index: 5; }
+  #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9; color: #fff; }
+  #viewer img { max-width: 92vw; max-height: 78vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+  #viewer p { font-size: 15px; }
+  #close { font: inherit; font-size: 16px; font-weight: 900; padding: 10px 30px; border-radius: 30px; border: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="screen on" id="title">
+    <small>10問でバレる</small>
+    <h1>本性診断</h1>
+    <p>どちらか選ぶだけ。<br>1分でおわります。</p>
+    <div id="tap">タップではじめる</div>
+  </div>
+
+  <div class="screen" id="quiz">
+    <div id="dots"></div>
+    <div id="qno"></div>
+    <div id="qtext"></div>
+    <button class="opt" id="opt0"></button>
+    <button class="opt" id="opt1"></button>
+    <button id="decide" disabled>これにする</button>
+    <div id="hint"></div>
+  </div>
+
+  <div class="screen" id="reveal">
+    <div id="line"></div>
+    <div id="skip">タップですすむ</div>
+  </div>
+
+  <div class="screen" id="result">
+    <canvas id="card" width="1052" height="1402"></canvas>
+    <div id="btns">
+      <button id="again">もう一回</button>
+      <button id="save">画像を保存</button>
+      <button id="share">Xでシェア</button>
+    </div>
+    <div id="note"></div>
+  </div>
+
+  <div id="flash"></div>
+  <button id="sound">音 ON</button>
+</div>
+<div id="viewer"><img id="viewImg" alt="結果の画像"><p>画像を長押しで保存できます</p><button id="close">とじる</button></div>
+
+<script src="scenes.js?v=20261205"></script>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const now = () => performance.now() / 1000;
+const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const GAME = '答えは見ていません診断';
+const SHARE_URL = 'https://gunhana.com/mayoi/';
+
+/* ---- 音（その場で作る） ---- */
+let AC = null, master = null, muted = false;
+try { muted = localStorage.getItem('mayoi-muted') === '1'; } catch (e) {}
+function audioInit() {
+  if (AC) { if (AC.state !== 'running') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = muted ? 0 : 0.4; master.connect(AC.destination);
+}
+function tone(f, dur, type, vol, slide, when) {
+  if (!AC) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  select() { tone(660, 0.07, 'triangle', 0.25); },
+  decide() { tone(784, 0.08, 'triangle', 0.25); tone(1047, 0.12, 'triangle', 0.22, 0, 0.06); },
+  line() { tone(220, 0.25, 'sine', 0.3); },
+  twist() { tone(110, 0.7, 'sawtooth', 0.22, 55); tone(165, 0.7, 'sawtooth', 0.16, 82); },
+  result() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, 0, i * 0.09)); },
+  secret() { [659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, 0, i * 0.08)); }
+};
+function drawSound() { $('sound').textContent = muted ? '音 OFF' : '音 ON'; }
+$('sound').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  muted = !muted; drawSound(); audioInit();
+  if (master) master.gain.value = muted ? 0 : 0.4;
+  try { localStorage.setItem('mayoi-muted', muted ? '1' : '0'); } catch (e) {}
+});
+drawSound();
+
+/* ---- 状態 ---- */
+const S = { state: 'title', list: [], i: 0, recs: [], sel: null, sw: 0, shownAt: 0, lastSel: 0, lockUntil: 0, line: 0, timer: 0, result: null };
+let played = false;
+try { played = localStorage.getItem('mayoi-played') === '1'; } catch (e) {}
+
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+  $('stage').classList.toggle('dark', id === 'reveal');
+  S.state = id; S.lockUntil = now() + CFG.lockSec;
+}
+function flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function shake() { const s = $('stage'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
+
+/* ---- 質問 ---- */
+function start() {
+  audioInit();
+  const pool = QUESTIONS.slice().sort(() => Math.random() - 0.5).slice(0, CFG.count - 1);
+  const at = CFG.dummyFrom - 1 + Math.floor(Math.random() * (CFG.dummyTo - CFG.dummyFrom + 1));
+  pool.splice(at, 0, Object.assign({ dummy: true }, pick(DUMMIES)));
+  S.list = pool; S.i = 0; S.recs = [];
+  $('dots').innerHTML = pool.map(() => '<i></i>').join('');
+  show('quiz');
+  ask();
+}
+function ask() {
+  const q = S.list[S.i];
+  $('qno').textContent = (S.i + 1) + ' / ' + CFG.count;
+  $('qtext').textContent = q.q;
+  $('opt0').textContent = q.a; $('opt1').textContent = q.b;
+  $('opt0').classList.remove('sel'); $('opt1').classList.remove('sel');
+  $('decide').disabled = true;
+  $('hint').textContent = (!played && S.i === 0) ? '選んでから「これにする」を押す' : '';
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('done', k < S.i));
+  S.sel = null; S.sw = 0; S.shownAt = now(); S.lastSel = 0;
+}
+// 選ぶ（どちらを選んだかは記録しない。選び直した回数だけ数える）
+function select(k) {
+  if (S.state !== 'quiz' || S.sel === k) return;
+  if (S.sel !== null) S.sw++;
+  S.sel = k; S.lastSel = now();
+  $('opt0').classList.toggle('sel', k === 0); $('opt1').classList.toggle('sel', k === 1);
+  $('decide').disabled = false;
+  sfx.select();
+}
+function decide() {
+  if (S.state !== 'quiz' || S.sel === null) return;
+  const t = now(), q = S.list[S.i];
+  S.recs.push({ q: q.dummy ? q.a + ' / ' + q.b : q.q, dummy: !!q.dummy, sec: t - S.shownAt, sw: S.sw, hes: t - S.lastSel });
+  sfx.decide();
+  S.i++;
+  if (S.i >= S.list.length) { reveal(); return; }
+  $('quiz').classList.add('swap');
+  S.sel = null; $('decide').disabled = true;
+  setTimeout(() => { ask(); $('quiz').classList.remove('swap'); }, 130);
+}
+$('opt0').addEventListener('pointerdown', () => select(0));
+$('opt1').addEventListener('pointerdown', () => select(1));
+$('decide').addEventListener('pointerdown', decide);
+$('title').addEventListener('pointerdown', () => { if (S.state === 'title') start(); });
+
+// 画面が隠れていた時間は、迷った時間に入れない
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hidAt = now(); if (AC) AC.suspend(); }
+  else { if (hidAt) { const d = now() - hidAt; S.shownAt += d; if (S.lastSel) S.lastSel += d; hidAt = 0; } if (AC) AC.resume(); }
+});
+addEventListener('pagehide', () => { if (AC) AC.suspend(); });
+
+/* ---- 種明かし ---- */
+function reveal() {
+  played = true;
+  try { localStorage.setItem('mayoi-played', '1'); } catch (e) {}
+  S.result = judge(S.recs);
+  show('reveal');
+  S.line = -1; nextLine();
+}
+function nextLine() {
+  clearTimeout(S.timer);
+  S.line++;
+  if (S.line >= REVEAL.length) { showResult(S.result); return; }
+  const el = $('line'), twist = S.line === 2;
+  el.textContent = REVEAL[S.line];
+  el.classList.toggle('big', twist);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if (twist) { sfx.twist(); flash(); shake(); } else sfx.line();
+  S.lockUntil = now() + CFG.lockSec;
+  S.timer = setTimeout(nextLine, (twist ? CFG.revealSec * 1.4 : CFG.revealSec) * 1000);
+}
+$('reveal').addEventListener('pointerdown', () => { if (S.state === 'reveal' && now() >= S.lockUntil) nextLine(); });
+
+/* ---- 判定（使うのは、秒数・選び直し・決定までの間だけ） ---- */
+function judge(recs) {
+  const per = recs.map(r => clamp((r.sec - CFG.fastSec) / (CFG.slowSec - CFG.fastSec), 0, 1) * CFG.timeWeight
+                          + Math.min(r.sw, CFG.switchMax) / CFG.switchMax * CFG.switchWeight);
+  const pct = Math.round(avg(per));
+  const secs = recs.map(r => r.sec);
+  const slow = recs.reduce((a, b) => b.sec > a.sec ? b : a), fast = recs.reduce((a, b) => b.sec < a.sec ? b : a);
+  const sw = recs.reduce((s, r) => s + r.sw, 0);
+  const half = Math.floor(recs.length / 2), first = avg(secs.slice(0, half)), last = avg(secs.slice(half));
+  const dummy = recs.find(r => r.dummy);
+  let key = null;
+  if (slow.sec >= CFG.sleepSec) key = 'sleep';
+  else if (avg(secs) < CFG.skimSec) key = 'skim';
+  else if (dummy && dummy === slow && dummy.sec >= CFG.dummySec) key = 'dummy';
+  else if (sw >= CFG.switchTotal) key = 'switchy';
+  else if (avg(recs.map(r => r.hes)) >= CFG.freezeSec) key = 'freeze';
+  else if (first >= CFG.boredFirst && last <= first / 2) key = 'bored';
+  else if (last >= first * CFG.suspectRate) key = 'suspect';
+  const tier = key ? SECRETS[key] : TIERS.find(t => pct < t.below);
+  const sec = v => v.toFixed(1) + '秒';
+  const facts = [
+    'いちばん迷った：「' + slow.q + '」' + sec(slow.sec),
+    'いちばん速かった：「' + fast.q + '」' + sec(fast.sec),
+    dummy && dummy !== slow && dummy !== fast ? '同じ答えの2択「' + dummy.q + '」に ' + sec(dummy.sec) : '選び直した回数：' + sw + '回'
+  ];
+  return { pct, name: tier.name, word: pick(tier.words), secret: key, facts, recs, slow,
+           text: '迷い度' + pct + '%「' + tier.name + '」｜' + GAME + ' #' + GAME };
+}
+
+/* ---- 結果カード（画面にそのまま出す。同じ絵を保存・シェアする） ---- */
+let card = null;   // { text, blob }
+function showResult(r) {
+  clearTimeout(S.timer);
+  S.result = r;
+  show('result');
+  drawCard(r);
+  flash();
+  r.secret ? sfx.secret() : sfx.result();
+  const mine = card = { text: r.text, blob: null };
+  $('save').disabled = true; $('note').textContent = '';
+  try { $('card').toBlob(b => { if (card === mine && b) { mine.blob = b; $('save').disabled = false; } }, 'image/png'); } catch (e) {}
+}
+function drawCard(r) {
+  const cv = $('card'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const navy = '#2b3a67', red = '#e0452f', paper = '#fbf6ec', font = '"Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif';
+  const write = (text, x, y, size, color, align, max) => {
+    g.font = '900 ' + size + 'px ' + font; g.fillStyle = color; g.textAlign = align || 'center'; g.textBaseline = 'middle';
+    g.fillText(text, x, y, max || W - 100);
+  };
+  g.fillStyle = paper; g.fillRect(0, 0, W, H);
+  g.fillStyle = navy; g.fillRect(0, 0, W, 120);
+  write('診 断 結 果', W / 2, 62, 46, paper);
+  // 名前とひと言
+  if (r.secret) { g.fillStyle = '#ffd95a'; g.beginPath(); g.roundRect(W / 2 - 150, 150, 300, 50, 25); g.fill(); write('かくし結果', W / 2, 176, 30, navy); }
+  write(r.name, W / 2, 268, 92, navy);
+  write(r.word, W / 2, 362, 40, navy);
+  // 迷い度
+  g.font = '900 210px ' + font; const nw = g.measureText(r.pct).width;
+  write('迷い度', W / 2 - nw / 2 - 30, 530, 44, navy, 'right');
+  write(String(r.pct), W / 2, 510, 210, red);
+  write('%', W / 2 + nw / 2 + 14, 545, 80, red, 'left');
+  // 1問ごとの秒数
+  write('1問ごとの「迷った秒数」', 90, 665, 34, navy, 'left');
+  const n = r.recs.length, left = 90, bw = (W - left * 2) / n, base = 950, top = 225;
+  const cap = Math.min(CFG.barCapSec, Math.max(2, ...r.recs.map(x => x.sec)));
+  r.recs.forEach((x, i) => {
+    const h = Math.max(8, Math.min(1, x.sec / cap) * top), bx = left + i * bw + bw * 0.16, w = bw * 0.68;
+    g.fillStyle = x === r.slow ? red : navy;
+    g.beginPath(); g.roundRect(bx, base - h, w, h, 10); g.fill();
+    write(x.sec.toFixed(1), bx + w / 2, base - h - 22, 26, x === r.slow ? red : navy, 'center', bw);
+    write(x.dummy ? '？' : String(i + 1), bx + w / 2, base + 28, 28, navy);
+    for (let k = 0; k < Math.min(x.sw, 3); k++) { g.fillStyle = '#ffd95a'; g.beginPath(); g.arc(bx + w / 2, base - 20 - k * 22, 8, 0, Math.PI * 2); g.fill(); }
+  });
+  g.fillStyle = navy; g.fillRect(left - 10, base, W - left * 2 + 20, 4);
+  g.fillStyle = '#ffd95a'; g.beginPath(); g.arc(W - 262, 664, 9, 0, Math.PI * 2); g.fill();
+  write('＝選び直し', W - 244, 665, 26, navy, 'left');
+  // 証拠
+  r.facts.forEach((f, i) => write(f, 80, 1078 + i * 62, 38, navy, 'left', W - 160));
+  // 下の帯
+  g.fillStyle = navy; g.fillRect(0, 1262, W, H - 1262);
+  write('あなたの答えは、1つも見ていません。', W / 2, 1316, 46, '#ffd95a');
+  write(GAME + '　gunhana.com/mayoi/', W / 2, 1372, 28, paper);
+}
+
+/* ---- 保存・シェア（作りは shower-game と同じ） ---- */
+const touch = () => matchMedia('(pointer: coarse)').matches;
+async function shareImage(text) {
+  if (!touch() || !navigator.canShare || !card.blob) return false;
+  const file = new File([card.blob], 'mayoi.png', { type: 'image/png' });
+  if (!navigator.canShare({ files: [file] })) return false;
+  try { await navigator.share(text ? { files: [file], text } : { files: [file] }); return true; }
+  catch (e) { return e.name === 'AbortError'; }
+}
+$('save').addEventListener('click', async () => {
+  if (!card || !card.blob) return;
+  if (await shareImage('')) return;
+  const url = URL.createObjectURL(card.blob);
+  if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; }
+  const link = document.createElement('a');
+  link.href = url; link.download = 'mayoi.png';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+$('close').addEventListener('click', () => $('viewer').style.display = 'none');
+$('share').addEventListener('click', async () => {
+  if (!card) return;
+  const text = card.text + ' ' + SHARE_URL;
+  if (await shareImage(text)) return;
+  // Xの投稿画面には外から画像を渡せないので、コピーしておいて貼り付けてもらう
+  let copy = null;
+  if (card.blob && navigator.clipboard && window.ClipboardItem) copy = navigator.clipboard.write([new ClipboardItem({ 'image/png': card.blob })]);
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  try { if (copy) { await copy; $('note').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
+});
+$('again').addEventListener('click', () => { if (now() >= S.lockUntil) start(); });
+
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('#viewer')) e.preventDefault(); });
+
+// 確認用の口（ボットでの確認・宣伝動画の撮影に使う）
+window.DBG = { S, CFG, start, select, decide, judge, showResult, nextLine,
+  // 秒数などを直接入れて、結果を出す。例：DBG.fake([{sec:1,sw:0,hes:.3}, ...])
+  fake(list) { return showResult(judge(list.map((r, i) => Object.assign({ q: QUESTIONS[i % QUESTIONS.length].q, dummy: false, sw: 0, hes: 0.3 }, r)))); } };
+</script>
+</body>
+</html>
