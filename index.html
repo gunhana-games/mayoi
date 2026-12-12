@@ -100,6 +100,7 @@
     <div id="qtext"></div>
     <button class="opt" id="opt0"></button>
     <button class="opt" id="opt1"></button>
+    <button class="opt" id="opt2"></button>
     <button id="decide" disabled>これにする</button>
     <div id="hint"></div>
   </div>
@@ -128,7 +129,7 @@
 </div>
 <div id="viewer"><img id="viewImg" alt="結果の画像"><p>画像を長押しで保存できます</p><button id="close">とじる</button></div>
 
-<script src="scenes.js?v=20261205"></script>
+<script src="scenes.js?v=20261212"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -198,7 +199,8 @@ function ask() {
   $('qno').textContent = (S.i + 1) + ' / ' + CFG.count;
   $('qtext').textContent = q.q;
   $('opt0').textContent = q.a; $('opt1').textContent = q.b;
-  $('opt0').classList.remove('sel'); $('opt1').classList.remove('sel');
+  $('opt2').textContent = q.c || ''; $('opt2').style.display = q.c ? '' : 'none';   // c があれば3択
+  [0, 1, 2].forEach(n => $('opt' + n).classList.remove('sel'));
   $('decide').disabled = true;
   $('hint').textContent = (!played && S.i === 0) ? '選んでから「これにする」を押す' : '';
   [...$('dots').children].forEach((d, k) => d.classList.toggle('done', k < S.i));
@@ -209,7 +211,7 @@ function select(k) {
   if (S.state !== 'quiz' || S.sel === k) return;
   if (S.sel !== null) S.sw++;
   S.sel = k; S.lastSel = now();
-  $('opt0').classList.toggle('sel', k === 0); $('opt1').classList.toggle('sel', k === 1);
+  [0, 1, 2].forEach(n => $('opt' + n).classList.toggle('sel', k === n));
   $('decide').disabled = false;
   sfx.select();
 }
@@ -226,6 +228,7 @@ function decide() {
 }
 $('opt0').addEventListener('pointerdown', () => select(0));
 $('opt1').addEventListener('pointerdown', () => select(1));
+$('opt2').addEventListener('pointerdown', () => select(2));
 $('decide').addEventListener('pointerdown', decide);
 $('title').addEventListener('pointerdown', e => { if (S.state === 'title' && !e.target.closest('.links')) start(); });   // 小さなリンクを押した時は始めない
 
